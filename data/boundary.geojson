@@ -1,0 +1,38 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -87.9,
+              44.3
+            ],
+            [
+              -86.5,
+              44.3
+            ],
+            [
+              -86.5,
+              43.5
+            ],
+            [
+              -87.9,
+              43.5
+            ],
+            [
+              -87.9,
+              44.3
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Sanctuary Boundary (placeholder)"
+      }
+    }
+  ]
+}

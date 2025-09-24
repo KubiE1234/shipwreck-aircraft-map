@@ -1,0 +1,132 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -87.65,
+          44.08
+        ]
+      },
+      "properties": {
+        "name": "Continental",
+        "year_built": 1882,
+        "year_sunk": 1904,
+        "depth_ft": 150,
+        "type": "shipwreck",
+        "description": "Wooden bulk freighter sunk after collision near Manitowoc.",
+        "image": "images/continental.png"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -87.6,
+          43.99
+        ]
+      },
+      "properties": {
+        "name": "Gallinipper",
+        "year_built": 1833,
+        "year_sunk": 1851,
+        "depth_ft": 210,
+        "type": "shipwreck",
+        "description": "Oldest known shipwreck in Wisconsin waters, sank off Centerville.",
+        "image": "images/gallinipper.png"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -87.22,
+          45.07
+        ]
+      },
+      "properties": {
+        "name": "Frank O\u2019Connor",
+        "year_built": 1892,
+        "year_sunk": 1919,
+        "depth_ft": 65,
+        "type": "shipwreck",
+        "description": "Wooden bulk freighter destroyed by fire near Cana Island.",
+        "image": "images/frank_o_connor.png"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -87.17,
+          45.25
+        ]
+      },
+      "properties": {
+        "name": "Fleetwing",
+        "year_built": 1867,
+        "year_sunk": 1888,
+        "depth_ft": 10,
+        "type": "shipwreck",
+        "description": "Schooner wreck lying in shallow water near Door County\u2019s north shore.",
+        "image": "images/fleetwing.png"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -85.25,
+          45.32
+        ]
+      },
+      "properties": {
+        "name": "B-52C (USAF) wreck \u2014 1971 (approx.)",
+        "type": "aircraft",
+        "description": "Boeing B-52C Stratofortress crashed into Lake Michigan at Little Traverse Bay, Jan 7 1971. Approximate location.",
+        "note": "Approximate marker \u2014 exact wreck coordinates not published.",
+        "image": "images/b_52c_usaf_wreck_1971_approx.png"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -86.6,
+          42.28
+        ]
+      },
+      "properties": {
+        "name": "Northwest Orient Flight 2501 \u2014 1950 (missing, search area)",
+        "type": "aircraft",
+        "description": "DC-4 airliner disappeared June 23, 1950 over Lake Michigan. Wreck not located. Marker shows general search area.",
+        "note": "Wreck not located \u2014 marker for search area only.",
+        "image": "images/northwest_orient_flight_2501_1950_missing_search_area.png"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -87.6,
+          41.9
+        ]
+      },
+      "properties": {
+        "name": "U.S. Navy historic aircraft assemblage (general area)",
+        "type": "aircraft-assemblage",
+        "description": "Southern Lake Michigan area where multiple WWII-era Navy training aircraft are located. Exact positions not public.",
+        "note": "General area only \u2014 multiple aircraft, protected sites.",
+        "image": "images/u_s_navy_historic_aircraft_assemblage_general_area.png"
+      }
+    }
+  ]
+}

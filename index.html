@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Lake Michigan Shipwrecks & Aircraft Map</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-control-search/dist/leaflet-search.min.css" />
+  <style>
+    body, html { margin:0; padding:0; height:100%; }
+    #map { position: absolute; top:0; bottom:0; right:0; left:300px; }
+    #sidebar { position: absolute; left:0; top:0; bottom:0; width:300px; background:#fff; overflow:auto; border-right:1px solid #ccc; padding:10px; display:none; z-index:1000; }
+    #sidebar img { max-width:100%; height:auto; display:block; margin-bottom:8px; }
+    .filter-box { background: white; padding: 8px; font-size: 14px; margin-bottom:8px; }
+    .filter-box label { display: block; }
+    .close-btn { cursor:pointer; color:#555; font-weight:bold; float:right; }
+  </style>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+  <script src="https://unpkg.com/leaflet-control-search/dist/leaflet-search.min.js"></script>
+</head>
+<body>
+<div id="sidebar"><span class="close-btn" id="closeSidebar">✕</span><div id="sidebarContent"></div></div>
+<div id="map"></div>
+<script>
+  var map = L.map('map').setView([44.0, -87.0], 7);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '© OpenStreetMap contributors'
+  }).addTo(map);
+
+  var shipsLayer = L.markerClusterGroup();
+  var aircraftLayer = L.markerClusterGroup();
+  var allFeaturesLayer = L.layerGroup();
+  var allData = null;
+
+  fetch('data/boundary.geojson').then(r=>r.json()).then(data=>{
+    L.geoJSON(data, {style:{color:"blue", weight:2, fillOpacity:0}}).addTo(map);
+  });
+
+  function showSidebar(contentHtml) {
+    document.getElementById('sidebarContent').innerHTML = contentHtml;
+    document.getElementById('sidebar').style.display = 'block';
+  }
+  function hideSidebar() {
+    document.getElementById('sidebar').style.display = 'none';
+  }
+  document.getElementById('closeSidebar').onclick = hideSidebar;
+  map.on('click', function(e){ hideSidebar(); });
+
+  function featurePopupHtml(props) {
+    var html = '<h2>' + (props.name || 'Unnamed') + '</h2>';
+    if (props.image) html += '<img src="'+props.image+'" alt="photo">';
+    if (props.image_credit) html += '<p><small>Credit: '+props.image_credit+'</small></p>';
+     '<img src="' + props.image + '" alt="photo">';
+    if (props.description) html += '<p>' + props.description + '</p>';
+    if (props.year_built) html += '<p><b>Built:</b> ' + props.year_built + '</p>';
+    if (props.year_sunk) html += '<p><b>Sank/Crash:</b> ' + props.year_sunk + '</p>';
+    if (props.depth_ft) html += '<p><b>Depth:</b> ' + props.depth_ft + ' ft</p>';
+    if (props.note) html += '<p><i>' + props.note + '</i></p>';
+    if (props.sources) {
+      html += '<p><b>Sources:</b><br>';
+      if (Array.isArray(props.sources)) {
+        props.sources.forEach(function(s){ html += '<a href="'+s+'" target="_blank">'+s+'</a><br>'; });
+      } else {
+        html += '<a href="'+props.sources+'" target="_blank">'+props.sources+'</a><br>';
+      }
+      html += '</p>';
+    }
+    return html;
+  }
+
+  function addDataToLayers(data) {
+    shipsLayer.clearLayers();
+    aircraftLayer.clearLayers();
+    allFeaturesLayer.clearLayers();
+
+    L.geoJSON(data, {
+      onEachFeature: function(feature, layer) {
+        var props = feature.properties || {};
+        var popup = '<b>' + (props.name || "Unnamed") + '</b><br>';
+        if (props.description) popup += props.description + '<br>';
+        if (props.year_built) popup += 'Built: ' + props.year_built + '<br>';
+        if (props.year_sunk) popup += 'Sank/Crash: ' + props.year_sunk + '<br>';
+        if (props.depth_ft) popup += 'Depth: ' + props.depth_ft + ' ft<br>';
+        if (props.note) popup += '<i>' + props.note + '</i><br>';
+        layer.bindPopup(popup);
+
+        layer.on('click', function(e) {
+          var content = featurePopupHtml(props);
+          showSidebar(content);
+        });
+
+        allFeaturesLayer.addLayer(layer);
+      },
+      pointToLayer: function(feature, latlng) {
+        var props = feature.properties || {};
+        if (props.type && props.type.startsWith("aircraft")) {
+          return L.marker(latlng, {icon: L.icon({iconUrl:'https://cdn-icons-png.flaticon.com/512/287/287221.png', iconSize:[24,24]})});
+        } else {
+          return L.circleMarker(latlng, {radius:6, color:"red"});
+        }
+      },
+      filter: function(feature) {
+        return applyFilters(feature);
+      }
+    }).eachLayer(function(layer) {
+      var props = layer.feature.properties || {};
+      if (props.type && props.type.startsWith("aircraft")) {
+        aircraftLayer.addLayer(layer);
+      } else {
+        shipsLayer.addLayer(layer);
+      }
+    });
+  }
+
+  fetch('data/shipwrecks.geojson').then(r=>r.json()).then(data=>{
+    allData = data;
+    addDataToLayers(allData);
+    shipsLayer.addTo(map);
+    aircraftLayer.addTo(map);
+
+    var overlays = {"Ships": shipsLayer, "Aircraft": aircraftLayer};
+    L.control.layers(null, overlays, {collapsed:false}).addTo(map);
+
+    var searchControl = new L.Control.Search({layer: allFeaturesLayer, propertyName: 'name', marker:false, moveToLocation:function(latlng,title,map){map.setView(latlng,12);}});
+    searchControl.on('search:locationfound', function(e){ if(e.layer._popup) e.layer.openPopup(); });
+    map.addControl(searchControl);
+
+    var filterControl = L.control({position:'topright'});
+    filterControl.onAdd = function(map) {
+      var div = L.DomUtil.create('div', 'filter-box');
+      div.innerHTML = '<b>Filters</b><br>' +
+        '<label><input type="checkbox" id="depth-shallow" checked> Shallow (&lt;50 ft)</label>' +
+        '<label><input type="checkbox" id="depth-medium" checked> Medium (50–150 ft)</label>' +
+        '<label><input type="checkbox" id="depth-deep" checked> Deep (&gt;150 ft)</label>' +
+        '<hr>' +
+        '<label><input type="checkbox" id="year-pre1900" checked> Pre-1900</label>' +
+        '<label><input type="checkbox" id="year-1900-1949" checked> 1900–1949</label>' +
+        '<label><input type="checkbox" id="year-1950plus" checked> 1950+</label>';
+      return div;
+    };
+    filterControl.addTo(map);
+
+    function updateFilters(){ addDataToLayers(allData); }
+    document.getElementById("depth-shallow").onchange = updateFilters;
+    document.getElementById("depth-medium").onchange = updateFilters;
+    document.getElementById("depth-deep").onchange = updateFilters;
+    document.getElementById("year-pre1900").onchange = updateFilters;
+    document.getElementById("year-1900-1949").onchange = updateFilters;
+    document.getElementById("year-1950plus").onchange = updateFilters;
+  });
+
+  function applyFilters(feature) {
+    var props = feature.properties || {};
+    var depth = props.depth_ft ? parseInt(props.depth_ft) : null;
+    var year = props.year_sunk ? parseInt(props.year_sunk) : null;
+
+    var shallowOK = document.getElementById("depth-shallow") ? document.getElementById("depth-shallow").checked : true;
+    var mediumOK = document.getElementById("depth-medium") ? document.getElementById("depth-medium").checked : true;
+    var deepOK = document.getElementById("depth-deep") ? document.getElementById("depth-deep").checked : true;
+    var depthPass = true;
+    if (depth !== null) {
+      if (depth < 50 && !shallowOK) depthPass = false;
+      if (depth >= 50 && depth <= 150 && !mediumOK) depthPass = false;
+      if (depth > 150 && !deepOK) depthPass = false;
+    }
+
+    var pre1900OK = document.getElementById("year-pre1900") ? document.getElementById("year-pre1900").checked : true;
+    var y1900to1949OK = document.getElementById("year-1900-1949") ? document.getElementById("year-1900-1949").checked : true;
+    var post1950OK = document.getElementById("year-1950plus") ? document.getElementById("year-1950plus").checked : true;
+    var yearPass = true;
+    if (year !== null) {
+      if (year < 1900 && !pre1900OK) yearPass = false;
+      if (year >= 1900 && year <= 1949 && !y1900to1949OK) yearPass = false;
+      if (year >= 1950 && !post1950OK) yearPass = false;
+    }
+
+    return depthPass && yearPass;
+  }
+</script>
+</body>
+</html>
